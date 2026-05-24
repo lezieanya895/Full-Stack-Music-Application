@@ -1,0 +1,168 @@
+
+<!Doctype html>
+<html lang="en">
+    <head><meta charset="utf-8"/>
+        <title>Home-Music</title>
+    <header>
+     <link rel="stylesheet" href="styles.css"/>
+             <nav id="heading">
+    </head>
+    <body>
+
+           <p id="welcome">Welcome to my Music Library!</p>
+             </nav>
+    </header>            
+    <main>      
+        <nav id="click">                   
+                         <button class="navigate"><a href=index.html > Home</a></button>
+                         <button class="navigate"><a href=artists.html > Artists</a></button>
+                         <button class="navigate"><a href=albums.html > Albums</a></button>
+                         <button class="navigate"><a href=songs.html > Songs</a></button>
+</nav>
+    <h1>Songs</h1>                               
+<div class="layout">
+    <div class="form-section">                      
+        <input type="hidden" id="songID">
+        <input type="text" id="songname" placeholder="Create new Song Name">
+        <input type="number" id="release" placeholder="Create new Release Year">
+        <select id="albumID">
+            <option value="">Select Album</option>
+        </select>      
+        <div class="make">
+        <button onclick="createsong()" class="cool">Create</button>
+        <button onclick="updatesong()" class="cool">Update</button>
+        </div>
+    </div>
+    <table id="songTable">                         
+        <thead>                                     
+            <tr>
+                <th>ID</th>                        
+                <th>Name</th>                 
+                <th>Release Year</th> 
+                <th>Artist</th>  
+                <th>Actions</th>                  
+                 
+            </tr>
+        </thead>
+        <tbody id="songBody">                    
+        </tbody>
+    </table>
+</div>
+    <script>
+
+        const BASE_URL = 'http://localhost:5000/songs';
+        async function loadsongs() {               // async means this function can use await
+            const response = await fetch(BASE_URL); // send GET request to /songs
+            const songs = await response.json();   // convert the response to a javascript array
+            const tbody = document.getElementById('songBody');
+
+            tbody.innerHTML = '';
+
+            songs.forEach(song => {               // loop through every song in the array
+                const row = document.createElement('tr');
+                // create a new table row element for this song
+
+                row.innerHTML = `
+                    <td>${song.songID}</td>
+                    <td>${song.songname}</td>
+                    <td>${song.release}</td>
+                    <td>${song.albumID}</td>
+                    <td>
+            <button onclick="fillForm(${song.songID},'${song.songname}', ${song.release},${song.albumID})"class="cool">Edit</button>              
+          <button onclick="deletesong(${song.songID})" class="cool">Delete</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row); // add the completed row to the table body
+            });
+        }
+
+        function fillForm(songID,songname,release,albumID){
+            document.getElementById('songID').value      = songID;
+            document.getElementById('songname').value   = songname;
+            document.getElementById('release').value = release;
+            document.getElementById('albumID').value    = albumID;
+        }
+            async function loadAlbums() {
+        const res = await fetch('http://localhost:5000/albums');
+        const albums = await res.json();
+
+        const select = document.getElementById('albumID');
+        albums.forEach(a => {
+            const option = document.createElement('option');
+            option.value = a.albumID;
+            option.textContent = a.albumname;
+            select.appendChild(option);
+        });
+    }
+        async function createsong() {
+            const songID    = document.getElementById('songID').value; // read the current value from each input field
+            const songname   = document.getElementById('songname').value;
+            const release = Number(document.getElementById('release').value);
+            const albumID    = document.getElementById('albumID').value;
+            const response = await fetch(BASE_URL, {
+                method: 'POST',                     // tell the server this is a create request
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ songname, release,albumID})// convert the javascript object to a json string and send it as the request body
+            });
+            if (response.ok) {                      
+                loadsongs();                       // reload the table to show the new song
+            } else {
+                alert('Error creating song');      // show an error if something went wrong
+            }
+        }
+
+        // UPDATE
+        async function updatesong() {
+            const id          = document.getElementById('songID').value;// get the id from the hidden input — this was set when Edit was clicked
+            if (!id) {                              // if id is empty, no row was selected
+                alert('Select an song to Edit');
+                return;                             // stop the function here
+            }
+            const songname   = document.getElementById('songname').value;
+            const release = document.getElementById('release').value;
+            const songID    = document.getElementById('songID').value;
+            const albumID    = document.getElementById('albumID').value;
+
+            // read the updated values from the form fields
+
+            const response = await fetch(`${BASE_URL}/${id}`, {
+                // append the id to the url e.g. /songs/3
+                method: 'PUT',                      // tell the server this is an update request
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({songID, songname, release, albumID })
+                // send the updated values as json
+            });
+
+            if (response.ok) {
+                loadsongs();                       // reload the table to show the changes
+            } else {
+                alert('Error updating song');
+            }
+        }
+
+        async function deletesong(id) {            // id is passed in from the Delete button
+            const confirmed = confirm('Delete this song?');
+            if (!confirmed) return;                 
+            const response = await fetch(`${BASE_URL}/${id}`, {
+                method: 'DELETE'                    
+            });
+
+            if (response.ok) {
+                loadsongs();                       // reload the table — the deleted row disappears
+            } else {
+                alert('Error deleting song');
+            }
+        }
+        loadAlbums();
+        loadsongs();
+
+    </script>
+                   <p></p>
+                </div>
+    <footer> <p>&copy;BeatsByGoodness</p>
+
+            </footer>
+
+</body>
+</html>

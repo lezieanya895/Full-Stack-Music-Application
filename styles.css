@@ -1,0 +1,157 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    padding-bottom: 50px;
+    background-color: rgb(220, 204, 172);
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(84, 107, 65);
+    height: 175px;
+}
+
+#welcome {
+    display: flex;
+    justify-content: center;
+    padding-top: 10px;
+    font-size: 70px;
+    color: rgb(255, 248, 236);
+}
+
+#click {
+    background-color: rgb(255, 248, 236);
+    display: flex;
+    justify-content: space-evenly;  /* changed from gap:200px to space-evenly */
+    align-items: center;
+    padding: 10px 0;
+}
+.container {
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+    flex-wrap: wrap;
+    width: 100%;        /* take up full page width */
+    margin: 40px 0;     /* top and bottom spacing only */
+    padding: 0;
+}
+
+.card {
+    width: 150px;
+    height: 150px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgb(255, 248, 236);
+    border: 10px solid rgb(153, 173, 122);
+    border-radius: 5px;
+    padding: 20px;
+    margin: 0;          /* remove all margin, let space-evenly handle spacing */
+}
+
+.navigate {
+    width: 100px;
+    height: 60px;
+    padding: 10px;
+    margin-top: 15px;
+    margin-bottom: 15px;
+    color: rgb(246, 217, 232);
+    font-weight: bold;
+    background-color: rgb(153, 173, 122);
+    border-color: rgb(246, 217, 232);
+    border-radius: 8px;
+    font-size: 18px;
+}
+
+.navigate:hover {
+    transform: scale(1.05);
+    color: white;
+}
+
+a {
+    text-decoration: none;
+    color: black;
+}
+
+a:hover {
+    color: white;
+}
+
+h1 {
+    text-align: center;
+    padding: 15px;
+}
+.form-section {
+    display: flex;
+    flex-direction: row;     
+    flex-wrap: wrap;          
+    align-items: center;     
+    gap: 5px;                
+    padding: 15px;
+}
+table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;  
+    border-spacing: 0;          
+    border-radius: 10px;       
+    overflow: hidden;           
+    margin: 20px auto;          
+    max-width: 95%;    
+}
+
+th {
+    background-color: white;
+}
+
+tr {
+    background-color: rgb(153, 173, 122);
+}
+
+th, td {
+    padding: 12px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+input, select {
+    width: 300px;
+    padding: 10px;
+    border-radius: 5px;
+    margin: 5px 5px 5px 30px;
+}
+
+#albumname,#numListens,.year,#artistID{
+    width:215px;
+}
+.cool {
+    background-color: rgb(84, 107, 65);
+    width: 80px;
+    height: 30px;
+    border-radius: 5px;
+    margin-bottom: 5px;
+}
+
+.cool:hover {
+    transform: scale(1.25);
+    color: white;
+}
+
+
+
+
+footer {
+    text-align: center;
+    background-color: rgb(84, 107, 65);
+    height: 30px;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    padding: 8px;
+}

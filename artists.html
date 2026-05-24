@@ -1,0 +1,157 @@
+
+<!Doctype html>
+<html lang="en">
+    <head><meta charset="utf-8"/>
+        <title>Home-Music</title>
+    <header>
+     <link rel="stylesheet" href="styles.css"/>
+    </head>
+            <body>
+
+             <nav id="heading">
+                
+           <p id="welcome">Welcome to my Music Library!</p>
+             </nav>
+    </header>            
+    <main>      
+        <nav id="click">                   
+                         <button class="navigate"><a href=index.html > Home</a></button>
+                         <button class="navigate"><a href=artists.html > Artists</a></button>
+                         <button class="navigate"><a href=albums.html > Albums</a></button>
+                         <button class="navigate"><a href=songs.html > Songs</a></button>
+</nav>
+    <h1>Artists</h1>                               
+<div class="layout">
+    <div class="form-section">                      
+        <input type="hidden" id="artistID">
+        <input type="text" id="artistname" placeholder="Create new Artist Name">
+        <input type="text" id="genre" placeholder="Create new Artist Genre">
+        <input type="number" id="monthly" placeholder="Create new Monthly Listeners">
+        <div class="make">
+        <button onclick="createartist()" class="cool">Create</button>
+        <button onclick="updateartist()" class="cool">Update</button>
+        </div>
+    </div>
+    <table id="artistTable">                         
+        <thead>                                     
+            <tr>
+                <th>ID</th>                        
+                <th>Name</th>                 
+                <th>Genre</th>               
+                <th>Listeners</th>  
+                <th>Actions</th>                  
+            </tr>
+        </thead>
+        <tbody id="artistBody">                    
+        </tbody>
+    </table>
+</div>
+    <script>
+
+        const BASE_URL = 'http://localhost:5000/artists';
+        async function loadartists() {               // async means this function can use await
+            const response = await fetch(BASE_URL); // send GET request to /artists
+            const artists = await response.json();   // convert the response to a javascript array
+            const tbody = document.getElementById('artistBody');
+
+            tbody.innerHTML = '';
+
+            artists.forEach(artist => {               // loop through every artist in the array
+                const row = document.createElement('tr');
+                // create a new table row element for this artist
+
+                row.innerHTML = `
+                    <td>${artist.artistID}</td>
+                    <td>${artist.artistname}</td>
+                    <td>${artist.genre}</td>
+                    <td>${artist.monthly}</td>
+                    <td>
+            <button onclick="fillForm(${artist.artistID},'${artist.artistname}','${artist.genre}', ${artist.monthly})"class="cool">Edit</button>              
+          <button onclick="deleteartist(${artist.artistID})" class="cool">Delete</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row); // add the completed row to the table body
+            });
+        }
+
+        function fillForm(artistID,artistname, genre, monthly){
+            document.getElementById('artistID').value      = artistID;
+            document.getElementById('artistname').value   = artistname;
+            document.getElementById('genre').value     = genre;
+            document.getElementById('monthly').value = monthly;
+            document.getElementById('artistID').value    = artistID;
+        }
+
+        async function createartist() {
+            console.log("Create button clicked");
+            const artistname   = document.getElementById('artistname').value;
+            const genre     = document.getElementById('genre').value;
+            const monthly = Number(document.getElementById('monthly').value);
+            const artistID    = document.getElementById('artistID').value; // read the current value from each input field
+
+            const response = await fetch(BASE_URL, {
+                method: 'POST',                     // tell the server this is a create request
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ artistname, genre, monthly})// convert the javascript object to a json string and send it as the request body
+            });
+            if (response.ok) {                      // response.ok is true if status is 200-299
+                loadartists();                       // reload the table to show the new artist
+            } else {
+                alert('Error creating artist');      // show an error if something went wrong
+            }
+        }
+
+        // UPDATE
+        async function updateartist() {
+            const id          = document.getElementById('artistID').value;// get the id from the hidden input — this was set when Edit was clicked
+            if (!id) {                              // if id is empty, no row was selected
+                alert('Select an artist to Edit');
+                return;                             // stop the function here
+            }
+            const artistname   = document.getElementById('artistname').value;
+            const genre     = document.getElementById('genre').value;
+            const monthly = document.getElementById('monthly').value;
+            const artistID    = document.getElementById('artistID').value;
+            // read the updated values from the form fields
+
+            const response = await fetch(`${BASE_URL}/${id}`, {
+                // append the id to the url e.g. /artists/3
+                method: 'PUT',                      // tell the server this is an update request
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ artistname, genre, monthly, artistID })
+                // send the updated values as json
+            });
+
+            if (response.ok) {
+                loadartists();                       // reload the table to show the changes
+            } else {
+                alert('Error updating artist');
+            }
+        }
+
+        async function deleteartist(id) {            // id is passed in from the Delete button
+            const confirmed = confirm('Delete this artist?');
+            if (!confirmed) return;                 
+            const response = await fetch(`${BASE_URL}/${id}`, {
+                method: 'DELETE'                    
+            });
+
+            if (response.ok) {
+                loadartists();                       // reload the table — the deleted row disappears
+            } else {
+                alert('Error deleting artist');
+            }
+        }
+
+        loadartists();
+
+    </script>
+                   <p></p>
+                </div>
+    <footer> <p>&copy;BeatsByGoodness</p>
+
+            </footer>
+
+</body>
+</html>
